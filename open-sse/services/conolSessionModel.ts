@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// SPDX-FileCopyrightText: cheaper-inference/OmniRoute
+
 /**
  * Conol session model/effort configuration.
  *

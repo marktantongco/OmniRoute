@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// SPDX-FileCopyrightText: cheaper-inference/OmniRoute
+
 /**
  * Re-exports the GET function from the analytics/compression route for the context analytics endpoint.
  * This is used to provide compression analytics data for the context analysis.

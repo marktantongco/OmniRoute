@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// SPDX-FileCopyrightText: cheaper-inference/OmniRoute
+
 /**
  * Unit tests for the speed-optimized provider×model ranking engine.
  *

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// SPDX-FileCopyrightText: cheaper-inference/OmniRoute
+
 /**
  * POST /api/services/cliproxy/provider-expose
  *

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// SPDX-FileCopyrightText: cheaper-inference/OmniRoute
+
 import type { RegistryEntry } from "../../shared.ts";
 import { SYNTX_FALLBACK_MODELS } from "../../../../services/syntxModels.ts";
 

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// SPDX-FileCopyrightText: cheaper-inference/OmniRoute
+
 import type { OnboardingConnection } from "./providerOnboardingApi";
 
 export interface OnboardingSummaryAction {
