@@ -4,19 +4,21 @@
 
 ---
 
-OmniRoute julkaisee npm- ja Docker-artefakteja. Nämä portit tarjoavat alkuperän (provenance), inventaarion (SBOM) ja CVE-skannauksen, kaikki OSS-pohjaisia ja integroituina julkaisuprosesseihin. **Neuvova ensin** -lähestymistapa – ne raportoivat nyt, ja siirtyvät estävään tilaan ensimmäisen onnistuneen julkaisun jälkeen.
+OmniRoute julkaisee npm + Docker -esineitä. Nämä portit tarjoavat alkuperän, inventaarion (SBOM) ja CVE -skannauksen, kaikki OSS, liitettynä julkaisutyönkulkuihin.** Neuvoa-antava ensin** asennon — he raportoivat nyt, edistävät estämistä ensimmäisen vihreän julkaisun jälkeen.
 
-| Portti                | Työkalu                                        | Missä                         | Estääkö?                        | Tuloste                                           |
-| :-------------------- | :--------------------------------------------- | :---------------------------- | :------------------------------ | :------------------------------------------------ |
-| SLSA provenance (npm) | `npm --provenance` (OIDC)                      | `npm-publish.yml`             | vain jos julkaisu epäonnistuu   | badge npmjs / `npm audit signatures`              |
-| SBOM npm              | `@cyclonedx/cyclonedx-npm`                     | `npm-publish.yml`             | vain jos generointi epäonnistuu | Release asset + artifact                          |
-| SBOM image            | `anchore/sbom-action` (syft)                   | `docker-publish.yml` (merge)  | neuvova                         | CycloneDX artifact                                |
-| Trivy CVE (SARIF)     | `aquasecurity/trivy-action`                    | `docker-publish.yml` (merge)  | neuvova                         | SARIF (HIGH+CRITICAL) → Security tab              |
-| Trivy CRITICAL gate   | `aquasecurity/trivy-action`                    | `docker-publish.yml` (merge)  | **estää**                       | `exit-code: '1'` on fixable CRITICAL              |
-| osv vulnCount         | `osv-scanner` (`check:vuln-ratchet --ratchet`) | `ci.yml` (`quality-extended`) | **estää**                       | kiristää `metrics.vulnCount`-arvoa (suunta: alas) |
-| OpenSSF Scorecard     | `ossf/scorecard-action`                        | `scorecard.yml` (cron)        | neuvova                         | SARIF → Security + badge                          |
+| Portti                | Työkalu                                        | Jossa                           | Lohkot?                        | Lähtö                                     |
+| --------------------- | ---------------------------------------------- | ------------------------------- | ------------------------------ | ----------------------------------------- |
+| SLSA alkuperä (npm)   | `npm --provenance` (OIDC)                      | `npm-publish.yml`               | vain jos julkaisu epäonnistuu  | merkki npmjs / `npm audit signatures`     |
+| SBOM npm              | `@cyclonedx/cyclonedx-npm`                     | `npm-publish.yml`               | vain jos sukupolvi epäonnistuu | Vapauta sisältökohteen + artefakti        |
+| SBOM kuva             | `anchore/sbom-action` (syft)                   | `docker-publish.yml` (yhdistää) | neuvoa-antava                  | CycloneDX artefakti                       |
+| Trivy CVE (SARIF)     | `aquasecurity/trivy-action`                    | `docker-publish.yml` (yhdistää) | neuvoa-antava                  | SARIF (HIGH+CRITICAL) → Suojaus-välilehti |
+| Trivy CRITICAL portti | `aquasecurity/trivy-action`                    | `docker-publish.yml` (yhdistää) | **esto**                       | `exit-code: '1'` korjattavassa CRITICAL   |
+| osv vulnCount         | `osv-scanner` (`check:vuln-ratchet --ratchet`) | `ci.yml` (`quality-extended`)   | **esto**                       | räikkä `metrics.vulnCount` (suunta:alas)  |
+| OpenSSF tuloskortti   | `ossf/scorecard-action`                        | `scorecard.yml` (cron)          | neuvoa-antava                  | SARIF → Turvallisuus + -merkki            |
 
-Kuvan CVE-kiristys käyttää **kahta vaihetta** tiedostossa `docker-publish.yml`: SARIF-vaihe (`HIGH,CRITICAL`, `exit-code: 0`) pitää HIGH+CRITICAL-löydökset näkyvissä Turvallisuus-välilehdellä estämättä julkaisua; _CRITICAL-portin_ vaihe (`severity: CRITICAL`, `ignore-unfixed: true`, `exit-code: 1`) epäonnistuttaa julkaisun, jos kriittinen CVE **korjauksella on saatavilla**. `ignore-unfixed` estää julkaisun estämisen peruskuvan CVE:n vuoksi, jos ylävirran korjausta ei ole.
+Sekä `audit:deps` että `check:vuln-ratchet` ohittavat tarkistetun, vanhentuvan merkinnän kattamat ilmoitukset `config/quality/dependency-audit-exceptions.json` :ssä (vain kehittäjille suunnatut polut, luetellut ja ei-kriittiset ilmoitukset). Katso `docs/architecture/QUALITY_GATES.md` → "Riippuvuuden neuvovat poikkeukset".
+
+Kuva CVE ratchet käyttää** kaksi askelta** `docker-publish.yml`:ssä: SARIF vaihe (`HIGH,CRITICAL`, `exit-code: 0`) pitää HIGH+CRITICAL näkyvissä Suojaus-välilehdellä ilman estoa; _KRIITTINEN portin_ vaihe (`severity: CRITICAL`, `ignore-unfixed: true`, `exit-code: 1`) epäonnistuu julkaisussa CRITICAL CVE** korjaus saatavilla** . `ignore-unfixed` estää julkaisun estämisen peruskuvassa CVE ilman ylävirran korjaustiedostoa.
 
 ## ⚠️ CVE-vaihtelu (osv/Trivy-porttien estäminen)
 

@@ -4,26 +4,21 @@
 
 ---
 
-OmniRoute na buga kayan aikin npm + Docker. Waɗannan ƙofofin suna ba da tabbaci,
-kayan aiki (SBOM) da kuma binciken CVE, duk OSS, an haɗa su cikin ayyukan saki.
-Matsayin **Advisory-first** — suna bayar da rahoto yanzu, suna haɓaka zuwa toshewa bayan
-sakin kore na farko.
+OmniRoute yana buga npm + Docker kayan tarihi. Waɗannan ƙofofin suna ba da fa'ida, ƙira (SBOM) da CVE dubawa, duk OSS, toshe cikin ayyukan sakin aiki.** Nasiha-na farko** matsayi — suna bayar da rahoto a yanzu, suna inganta toshewa bayan fitowar kore ta 1st.
 
-| Kofa                  | Kayan aiki                                     | Inda                          | Yana toshewa?              | Fitarwa                                        |
-| :-------------------- | :--------------------------------------------- | :---------------------------- | :------------------------- | :--------------------------------------------- |
-| SLSA provenance (npm) | `npm --provenance` (OIDC)                      | `npm-publish.yml`             | kawai idan bugawa ya gaza  | alamar npmjs / `npm audit signatures`          |
-| SBOM npm              | `@cyclonedx/cyclonedx-npm`                     | `npm-publish.yml`             | kawai idan samarwa ya gaza | Kayan saki + kayan aiki                        |
-| SBOM image            | `anchore/sbom-action` (syft)                   | `docker-publish.yml` (haɗa)   | shawara                    | Kayan aikin CycloneDX                          |
-| Trivy CVE (SARIF)     | `aquasecurity/trivy-action`                    | `docker-publish.yml` (haɗa)   | shawara                    | SARIF (HIGH+CRITICAL) → shafin Tsaro           |
-| Trivy CRITICAL gate   | `aquasecurity/trivy-action`                    | `docker-publish.yml` (haɗa)   | **toshewa**                | `exit-code: '1'` akan CRITICAL mai gyarawa     |
-| osv vulnCount         | `osv-scanner` (`check:vuln-ratchet --ratchet`) | `ci.yml` (`quality-extended`) | **toshewa**                | ratchets `metrics.vulnCount` (shugabanci:ƙasa) |
-| OpenSSF Scorecard     | `ossf/scorecard-action`                        | `scorecard.yml` (cron)        | shawara                    | SARIF → Tsaro + alama                          |
+| kofa                      | Kayan aiki                                     | Ina                           | Toshewa?                 | Fitowa                                        |
+| ------------------------- | ---------------------------------------------- | ----------------------------- | ------------------------ | --------------------------------------------- |
+| SLSA provenance (npm)     | `npm --provenance` (OIDC)                      | `npm-publish.yml`             | kawai idan buga ya kasa  | badge npmjs / `npm audit signatures`          |
+| SBOM npm                  | `@cyclonedx/cyclonedx-npm`                     | `npm-publish.yml`             | kawai idan tsara ta kasa | Saki kayan tarihi +                           |
+| image SBOM                | `anchore/sbom-action` (syft)                   | `docker-publish.yml` (hade)   | shawara                  | CycloneDX artifact                            |
+| Trivy CVE (SARIF)         | `aquasecurity/trivy-action`                    | `docker-publish.yml` (hade)   | shawara                  | SARIF (HIGH+CRITICAL) → Tsaro tab             |
+| Gate mai CRITICAL sha'awa | `aquasecurity/trivy-action`                    | `docker-publish.yml` (hade)   | **tarewa**               | `exit-code: '1'` on fixable CRITICAL          |
+| osv vulnCount             | `osv-scanner` (`check:vuln-ratchet --ratchet`) | `ci.yml` (`quality-extended`) | **tarewa**               | rattches `metrics.vulnCount` (direction:down) |
+| OpenSSF Scorecard         | `ossf/scorecard-action`                        | `scorecard.yml` (cron)        | shawara                  | SARIF → Tsaro + lamba                         |
 
-CVE ratchet na hoton yana amfani da **matakai biyu** a cikin `docker-publish.yml`: matakin SARIF
-(`HIGH,CRITICAL`, `exit-code: 0`) yana kiyaye HIGH+CRITICAL a bayyane a cikin shafin Tsaro
-ba tare da toshewa ba; matakin _CRITICAL gate_ (`severity: CRITICAL`, `ignore-unfixed: true`,
-`exit-code: 1`) yana kasa sakin akan CRITICAL CVE **tare da gyara da ake samu**. `ignore-unfixed`
-yana hana toshe sakin don CVE na asali ba tare da facin sama ba.
+Dukansu `audit:deps` da `check:vuln-ratchet` sun tsallake shawarwarin da aka bita, shigarwar ƙarewa a cikin `config/quality/dependency-audit-exceptions.json` (hanyoyin dev-kawai, nasiha da aka lissafa da marasa mahimmanci kawai). Duba `docs/architecture/QUALITY_GATES.md` → "Keɓantattun shawarwarin dogaro".
+
+Hoton CVE ratchet yana amfani da shi** matakai biyu** a cikin `docker-publish.yml`: matakin SARIF (`HIGH,CRITICAL`, `exit-code: 0`) yana kiyaye HIGH+CRITICAL a bayyane a cikin shafin Tsaro ba tare da toshewa ba; Matakin _CRITICAL gate_ (`severity: CRITICAL`, `ignore-unfixed: true`, `exit-code: 1`) ya kasa fitar da CRITICAL CVE** tare da gyara akwai** . `ignore-unfixed` yana hana toshe fitarwa don tushen-hoton CVE ba tare da facin sama ba.
 
 ## ⚠️ Bambancin CVE (toshewar ƙofofin osv/Trivy)
 

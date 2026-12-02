@@ -4,9 +4,9 @@
 
 ---
 
-> **کیا رہتا ہے جہاں: ہر ٹریک شدہ ٹاپ لیول ڈائرکٹری اور روٹ فائل، ایک لائن کے مقصد کے ساتھ۔** آخری اپ ڈیٹ: 13-11-2026 (OmniRoute v3.8.54)
+> **کیا رہتا ہے جہاں: ہر ٹریک شدہ ٹاپ لیول ڈائرکٹری اور روٹ فائل، ایک لائن کے مقصد کے ساتھ۔**
 >
-> کوڈبیس کے ارد گرد اپنا راستہ تلاش کرنے کے لیے اس نقشے کا استعمال کریں، پھر سرشار دستاویزات کے لنکس پر عمل کریں۔ فائل کی گنتی اوپر کی تاریخ پر `git ls-files` سے ناپی گئی۔ وہ تقریباً ہر ریلیز کے ساتھ بدل جاتے ہیں، اس لیے ان کے ساتھ شدت کے احکامات کے طور پر برتاؤ کریں۔
+> کوڈبیس کے ارد گرد اپنا راستہ تلاش کرنے کے لیے اس نقشے کا استعمال کریں، پھر سرشار دستاویزات کے لنکس پر عمل کریں۔ فائلوں کی تعداد `git ls-files` سے آتی ہے اور تقریباً ہر ریلیز کے ساتھ بدل جاتی ہے۔ ان کے ساتھ شدت کے احکامات کے طور پر سلوک کریں۔
 
 ## اونچے درجے کا درخت
 
@@ -454,12 +454,13 @@ scripts/
 | اسکرپٹ                                                              | مقصد                                                                                               |
 | ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
 | `dev/run-next.mjs`                                                  | `npm run dev` / `npm start` رنر                                                                    |
-| `build/build-next-isolated.mjs`                                     | `npm run build` (Next.js اسٹینڈ اسٹون بلڈ)                                                         |
+| `build/build-next-isolated.mjs`                                     | `npm run build` اور `npm run build:fast` میں مقامی انحصار کی جانچ کے بعد Next.js بناتا ہے۔         |
+| `build/colocate-standalone.mjs`                                     | Next.js `npm run build` میں کامیاب ہونے کے بعد اسٹینڈ اکیلے کارکنوں کو بنڈل کرتا ہے۔               |
 | `build/prepublish.ts`                                               | `npm run build:cli`: npm `dist/` جمع کرتا ہے۔                                                      |
 | `build/postinstall.mjs`                                             | npm `postinstall` ہک                                                                               |
 | `build/publicOpenApi.mjs`                                           | `npm run gen:public-openapi`                                                                       |
 | `docs/gen-provider-reference.ts`                                    | `npm run gen:provider-reference` ( PROVIDER_REFERENCE.md کو دوبارہ تخلیق کرتا ہے)                  |
-| `docs/gen-openapi-module.mjs`                                       | `prebuild:docs` ( `src/app/docs/lib/openapi.generated.ts` پیدا کرتا ہے)                            |
+| `docs/gen-openapi-module.mjs`                                       | `npm run build:docs` ( `src/app/docs/lib/openapi.generated.ts` پیدا کرتا ہے)                       |
 | `i18n/run-translation.mjs`                                          | `npm run i18n:run` (دستاویزات کے آئینہ)                                                            |
 | `i18n/generate-route-namespaces.mjs`                                | `npm run gen:i18n-routes`                                                                          |
 | `release/aggregate-changelog.mjs`                                   | `changelog.d/` ٹکڑوں کو `CHANGELOG.md` میں جوڑتا ہے۔                                               |
@@ -468,7 +469,7 @@ scripts/
 | `quality/check-quality-ratchet.mjs`                                 | `npm run quality:ratchet` ( `config/quality/` کے خلاف میٹرک شافٹ)                                  |
 | `dev/run-playwright-tests.mjs`                                      | `npm run test:e2e`                                                                                 |
 | `dev/run-protocol-clients-tests.mjs`, `dev/run-ecosystem-tests.mjs` | `npm run test:protocols:e2e`, `npm run test:ecosystem`                                             |
-| `dev/new-worktree.sh`                                               | ایک الگ تھلگ ترقیاتی ورک ٹری — see [WORKTREE_ISOLATION.md](../ops/WORKTREE_ISOLATION.md) بناتا ہے۔ |
+| `dev/new-worktree.sh`                                               | ایک الگ تھلگ ڈویلپمنٹ ورک ٹری بناتا ہے — see [WORKTREE_ISOLATION.md](../ops/WORKTREE_ISOLATION.md) |
 | `dev/sync-ui-kit.sh`                                                | `packages/ui-kit/src` ایک پِنڈ اپ اسٹریم کمٹ سے ہم آہنگ کرتا ہے۔                                   |
 
 گیٹ انوینٹری اور پالیسیاں: [QUALITY_GATES.md](QUALITY_GATES.md).

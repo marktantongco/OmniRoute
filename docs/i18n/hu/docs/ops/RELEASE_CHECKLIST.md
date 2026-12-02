@@ -4,12 +4,9 @@
 
 ---
 
-> **Legutóbb frissítve:** 2026-08-28 — v3.8.51
-> Egyszerűsített kiadási folyamat, amely a Claude Code készségeit használja az automatizáláshoz.
+> Áramvonalas kiadási folyamat, amely kihasználja Claude Code készségeit az automatizáláshoz.
 >
-> **Tartsd zölden a várólistát/ágat a kiadások között:** lásd: [RELEASE_GREEN.md](./RELEASE_GREEN.md)
-> (`/green-prs` család + `npm run check:release-green` + `/babysit` + éjszakai futtatás). Ennek rendszeres futtatása
-> — különösen **ezen ellenőrzőlista előtt** — biztosítja, hogy a kiadási PR zölden induljon.
+> **A queue/branch zöld legyen a kiadások között:** lásd: [RELEASE_GREEN.md](./RELEASE_GREEN.md) (`/green-prs` család + `npm run check:release-green` + `/babysit` + nightly). Futás ezt időszakosan — és különösen** előtt** ez a — ellenőrzőlista zöldre váltja a PR kiadást.
 
 ## Röviden
 
@@ -41,6 +38,8 @@ npm run test:e2e           # opcionális, de ajánlott
 
 **Egyszeri beállítás (tulajdonos):** npmjs.com → csomag `omniroute` → Beállítások → _Trusted Publisher_ → GitHub: tulajdonos `diegosouzapw`, repo `OmniRoute`, munkafolyamat `npm-publish.yml` (környezet: nincs). Amíg ez nem létezik, az automatikus lépés meghiúsul `ENEEDAUTH`: re-dispatch `publish_mode=staged` (lent) vagy `direct` segítségével.
 
+Küldje el `npm-publish.yml` a jelölt ref-re `dry_run=true` vel, hogy érvényesítse a tarballját, és telepítse a mátrixot közzététel nélkül. A futás összegzése rögzíti a SHA-256.
+
 ### Szakaszos közzététel (kérésre — `publish_mode=staged`)
 
 Az npm-publish munkafolyamat már nem tesz közzé közvetlenül: elindítja a csomagolt tarballt (`check:pack-boot`), majd futtatja `npm stage publish` — parancsot, a pontos bájtok a rendszerleíró adatbázisban vannak parkolva,** nem telepíthető** amíg a tulajdonos jóváhagyja. Az emberi 2FA-kapu a bizonyíték AFTER jára mozdult, nem előtte.
@@ -58,9 +57,11 @@ Az npm-publish munkafolyamat már nem tesz közzé közvetlenül: elindítja a c
 
 **Törött műtárgy-játékkönyv (változatlan):** `npm deprecate omniroute@<bad> "<reason> — use <fixed>"` mint alapértelmezett reflex (perc, megfordítható); `npm unpublish` csak a 72h/no-dependents ablakon belül, és soha nem az első lépésként. Docker: soha ne írjon át verziócímkét. — rollback `latest` az utolsó jó kivonathoz irányítja.
 
-**Docker Hub `latest` (minden stabil SemVer közzétételhez szükséges):** a `docker-publish` munkafolyamatnak címkéznie kell** mindkét** `X.Y.Z` és ha `should-promote-latest.sh` egyetért, ez a legmagasabb stabil SemVer, `:latest` a** ugyanaz az emésztés** . A feladat elvégzése után: A Hub `latest` kivonat megegyezik az új SemVer kivonattal, és `last_updated` áthelyezve. Ne hagyja `:latest` egy régebbi builden, miközben a kiadási megjegyzések csak a git-en létező javításokról beszélnek. Gyorsindítások összeállítása használja `:latest`; GitOps folyamatosan rögzítenie kell `X.Y.Z`. Lásd [Docker kiadási csatornák](../guides/DOCKER_GUIDE.md#release-channels) és #10317.
+**Docker Hub `latest` (minden stabil SemVer közzétételhez szükséges):** a `docker-publish` munkafolyamatnak címkéznie kell** mindkét** `X.Y.Z` és ha `should-promote-latest.sh` egyetért, ez a legmagasabb stabil SemVer, `:latest` a** ugyanaz az emésztés** . A feladat után: A Hub `latest` kivonat megegyezik az új SemVer kivonattal, és `last_updated` áthelyezve. Ne hagyja `:latest` egy régebbi builden, miközben a kiadási megjegyzések csak a git-en létező javításokról beszélnek. Gyorsindítások összeállítása használja `:latest`; GitOps folyamatosan rögzítenie kell `X.Y.Z`. Lásd [Docker kiadási csatornák](../guides/DOCKER_GUIDE.md#release-channels) és #10317.
 
-**Docker Hub szervezeti adattár (`cheaperinference/omniroute`):** Docker Hub nem tud áthelyezni egy adattárat a névterek között, ezért `diegosouzapw/omniroute` megőrzi lehívási előzményeit és minden kiadást, a `docker-publish` `mirror-org-dockerhub` feladata pedig minden egyes kiadott verziót (és előléptetéskor `:latest` ) átmásolja a `ghcr.io/cheaper-inference/omniroute` ból a szervezeti lerakatba. Szüksége van a `DOCKERHUB_ORG_USERNAME` / `DOCKERHUB_ORG_TOKEN` titkaira; nélkülük a feladat zöld marad, a "Docker Hub org mirror kihagyva" figyelmeztetéssel, és a többi registry normálisan publikál. A kiadott verzió későbbi közzétételéhez futtassa** Műveletek → Docker kép tükrözése a Docker Hub org-hoz → Munkafolyamat futtatása** `version=X.Y.Z` vel (és `promote_latest` a legmagasabb stabil verziónál): a meglévő képeket másolja, nincs újraépítés.
+**Docker Hub szervezeti adattár (`cheaperinference/omniroute`):** Docker Hub nem tud áthelyezni egy adattárat a névterek között, ezért `diegosouzapw/omniroute` megőrzi lehívási előzményeit és minden kiadást, a `docker-publish` `mirror-org-dockerhub` feladata pedig minden egyes kiadott verziót (és előléptetéskor `:latest` ) átmásolja a `ghcr.io/cheaper-inference/omniroute` ból a szervezeti lerakatba. Szüksége van a `DOCKERHUB_ORG_USERNAME` / `DOCKERHUB_ORG_TOKEN` titkaira; nélkülük a feladat zöld marad, a "Docker Hub org tükör kihagyva" figyelmeztetéssel, a többi nyilvántartás pedig normálisan publikál. A kiadott verzió későbbi közzétételéhez futtassa** Műveletek → Docker kép tükrözése a Docker Hub org-hoz → Munkafolyamat futtatása** `version=X.Y.Z` vel (és `promote_latest` a legmagasabb stabil verziónál): a meglévő képeket másolja, nincs újraépítés. Ennek a tárháznak Docker Hub áttekintése kézzel van beállítva: az azt szerkesztõ API elutasítja a szervezeti hozzáférési tokeneket.
+
+Ugyanez a munkafolyamat minden kiadást a `ghcr.io/diegosouzapw/omniroute` örökölt GHCR csomagba másol 2027-06-30-ig, így a még mindig hozzá rögzített telepítések folyamatosan frissülnek; indexe "mozgatott `ghcr.io/cheaper-inference/omniroute`" leírást tartalmaz. Szüksége van a `GHCR_LEGACY_TOKEN` secret-re (a `diegosouzapw` klasszikus személyes hozzáférési tokenje a `write:packages`); enélkül a feladat kihagyja a "Régi GHCR tükör kihagyva" figyelmeztetéssel.
 
 ## Gyorsított hotfix-folyamat (`hotfix` címke)
 
@@ -151,7 +152,7 @@ Törőmódosítások: a hatókör után adjon hozzá `BREAKING CHANGE:` lábléc
 ### Dokumentáció
 
 - [ ] `npm run check:docs-sync` megfelel (automatikus futás előzetes véglegesítéssel)
-- [ ] `npm run check:docs-all` passzol (ernyő: docs-sync + docs-counts + env-doc-sync + deprecated-versions + doc-links)
+- [ ] `npm run check:docs-all` passzol. Tanácsadó `check:deprecated-versions` -je megjelöli a kifejezetten OmniRoute (3.6.x és korábbi) tulajdonított verziókat, és figyelmen kívül hagyja a dátumokat.
 - [ ] `npm run check:env-doc-sync` kilép 0 — kód ↔ `.env.example` ↔ `docs/reference/ENVIRONMENT.md` env szerződés sértetlen
 - [ ] `npm run check:doc-links` kilép 0 — nincs törött belső leárazási hivatkozás a szerkezetátalakítás után
 - [ ] `docs/architecture/ARCHITECTURE.md` értékelte a következőt: storage/runtime drift
@@ -165,7 +166,7 @@ Törőmódosítások: a hatókör után adjon hozzá `BREAKING CHANGE:` lábléc
 ### i18n
 
 - [ ] `npm run i18n:check` kilép a 0 — fordítási állapotból (`.i18n-state.json`) a forrásdokumentumokkal szinkronban (szigorú módban nincsenek elsodort források; a figyelmeztetési módra vonatkozó figyelmeztetés elfogadható az utolsó pillanatban végzett dokumentum-javítások esetén, de 0-nak kell lennie a címkézés előtt)
-- [ ] `npm run i18n:check-ui-coverage` 0 — kilép minden UI területről a 80%-os lefedettségi szintnél vagy afölött
+- [ ] `npm run i18n:check-ui-coverage` 0 — kilép minden UI területről a 80%-os lefedettségi szintnél vagy afeletti
 - [ ] `npm run i18n:sync-ui:dry` 0 hiányzó kulcsot jelent mind a 66 célterületen (a `en` forrás kivételével minden területi beállításon)
 - [ ] Ha a forrás angol dokumentumok megváltoztak, futtassa `npm run i18n:run` ( `.env`-ben `OMNIROUTE_TRANSLATION_API_KEY` szükséges) a címkézés előtt
 - [ ] A fordítási hozzájárulások elhalaszthatók a következő kiadásra, ha kisebbek ( CHANGELOG nyelvű szám)
@@ -211,7 +212,7 @@ A repository három különálló kimeneti könyvtárat használ — soha ne kev
 | `.build/` | Köztes — `next build` kimenet létrehozása (`distDir`)                | Nem (gitignorálva) |
 | `dist/`   | Szállítható npm — köteg, amelyet `assembleStandalone` állított össze | Nem (gitignorálva) |
 
-> **Kezelői megjegyzés:** a távoli VPS képkönyvtár `/usr/lib/node_modules/omniroute/app/` marad. Csak a** in-repo** build kimenet áthelyezve (`app/` → `dist/`). A készségek telepítése rsync `dist/` tartalmat a távoli `app/` dir — nem igényel VPS elérési utat.
+> **Üzemeltetői megjegyzés:** a távoli VPS képkönyvtár `/usr/lib/node_modules/omniroute/app/` marad. Csak a** in-repo** build kimenet áthelyezve (`app/` → `dist/`). A készségek telepítése rsync `dist/` tartalmat a távoli `app/` dir — nem igényel VPS elérési utat.
 
 **Egyépületes áramlás:**
 
@@ -279,7 +280,7 @@ A Radar bejelentését szándékosan követték el `active: false`. Az aktivál�
 - [ ] Telepítse és füstölje ki a OSS Radar útvonalakat úgy, hogy `RADAR_ENABLED` alapértelmezés szerint továbbra is ki van kapcsolva
 - [ ] Füstölje el `GET /planos`, `/termos`, `/privacidade` és `/reembolso` elnevezést a Radar gazdagépen
 - [ ] Lemezkezelő identity/contact/address és tulajdonos által jóváhagyott jogi felülvizsgálat a magánszolgáltatásban
-- [ ] A Stripe Checkout gyakorlatot és az aláírt webhookot csak teszt módban végezze
+- [ ] A Stripe Checkout gyakorlat és az aláírt webhook csak teszt módban használható
 - [ ] Gyakoroljon egy titkosított tranzakciós e-mail kézbesítést a jóváhagyott sender/domain val
 - [ ] Bizonyítsa be a biztonsági mentés visszaállítását és egy felügyelt, költségvetéssel korlátozott kutatási futtatást
 - [ ] Az adományozási bizonyítékok elfogadása előtt hagyja jóvá a BRL/PIX felülvizsgálati szabályzatát
@@ -399,7 +400,7 @@ A fejlesztési bump commit git plumbing segítségével épül fel (nem érinti 
 gh workflow run preview-artifact.yml -f pr_number=<N>   # or add the `preview-artifact` label
 gh run download <run-id> --name preview-artifact-pr<N>-<sha7> --dir preview
 cd preview && sha256sum -c SHA256SUMS
-gh attestation verify omniroute-*.tgz --repo diegosouzapw/OmniRoute
+gh attestation verify omniroute-*.tgz --repo cheaper-inference/OmniRoute
 npm install -g ./omniroute-*.tgz                          # preview install
 ```
 

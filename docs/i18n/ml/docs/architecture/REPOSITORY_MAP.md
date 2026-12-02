@@ -4,9 +4,9 @@
 
 ---
 
-> **എന്താണ് ജീവിക്കുന്നത്: ട്രാക്ക് ചെയ്ത എല്ലാ ടോപ്പ്-ലെവൽ ഡയറക്ടറിയും റൂട്ട് ഫയലും, ഒറ്റവരി ഉദ്ദേശ്യത്തോടെ.** അവസാനം അപ്ഡേറ്റ് ചെയ്തത്: 2026-11-13 (OmniRoute v3.8.54)
+> **എന്താണ് ജീവിക്കുന്നത്: ട്രാക്ക് ചെയ്ത എല്ലാ ടോപ്പ്-ലെവൽ ഡയറക്ടറിയും റൂട്ട് ഫയലും, ഒറ്റവരി ഉദ്ദേശ്യത്തോടെ.**
 >
-> കോഡ്ബേസിൽ നിങ്ങളുടെ വഴി കണ്ടെത്താൻ ഈ മാപ്പ് ഉപയോഗിക്കുക, തുടർന്ന് സമർപ്പിത ഡോക്സിലേക്കുള്ള ലിങ്കുകൾ പിന്തുടരുക. ഫയലുകളുടെ എണ്ണം മുകളിലുള്ള തീയതിയിൽ `git ls-files` ഉപയോഗിച്ച് അളന്നു. മിക്കവാറും എല്ലാ റിലീസുകളിലും അവ മാറുന്നു, അതിനാൽ അവയെ മാഗ്നിറ്റ്യൂഡ് ഓർഡറായി പരിഗണിക്കുക.
+> കോഡ്ബേസിൽ നിങ്ങളുടെ വഴി കണ്ടെത്താൻ ഈ മാപ്പ് ഉപയോഗിക്കുക, തുടർന്ന് സമർപ്പിത ഡോക്സിലേക്കുള്ള ലിങ്കുകൾ പിന്തുടരുക. ഫയലുകളുടെ എണ്ണം `git ls-files` ൽ നിന്ന് വരുന്നു, മിക്കവാറും എല്ലാ റിലീസുകളിലും മാറും. അവയെ മാഗ്നിറ്റ്യൂഡ് ഓർഡറായി പരിഗണിക്കുക.
 
 ## ഉയർന്ന നിലയിലുള്ള മരം
 
@@ -451,15 +451,16 @@ scripts/
 
 പതിവായി ഉപയോഗിക്കുന്ന എൻട്രി പോയിൻ്റുകൾ:
 
-| സ്ക്രിപ്റ്റ്                                                        | ഉദ്ദേശ്യം                                                                                                     |
+| സ്ക്രിപ്റ്റ്                                                        | ഉദ്ദേശം                                                                                                       |
 | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | `dev/run-next.mjs`                                                  | `npm run dev` / `npm start` റണ്ണർ                                                                             |
-| `build/build-next-isolated.mjs`                                     | `npm run build` (Next.js ഒറ്റപ്പെട്ട ബിൽഡ്)                                                                   |
+| `build/build-next-isolated.mjs`                                     | `npm run build`, `npm run build:fast` എന്നിവയിലെ നേറ്റീവ് ഡിപൻഡൻസി പരിശോധനയ്ക്ക് ശേഷം Next.js നിർമ്മിക്കുന്നു |
+| `build/colocate-standalone.mjs`                                     | `npm run build` ൽ Next.js വിജയിച്ചതിന് ശേഷം ഒറ്റപ്പെട്ട തൊഴിലാളികളെ ബണ്ടിൽ ചെയ്യുന്നു                         |
 | `build/prepublish.ts`                                               | `npm run build:cli`: npm `dist/` കൂട്ടിച്ചേർക്കുന്നു                                                          |
 | `build/postinstall.mjs`                                             | npm `postinstall` ഹുക്ക്                                                                                      |
 | `build/publicOpenApi.mjs`                                           | `npm run gen:public-openapi`                                                                                  |
 | `docs/gen-provider-reference.ts`                                    | `npm run gen:provider-reference` ( PROVIDER_REFERENCE.md പുനരുജ്ജീവിപ്പിക്കുന്നു)                             |
-| `docs/gen-openapi-module.mjs`                                       | `prebuild:docs` ( `src/app/docs/lib/openapi.generated.ts` സൃഷ്ടിക്കുന്നു)                                     |
+| `docs/gen-openapi-module.mjs`                                       | `npm run build:docs` ( `src/app/docs/lib/openapi.generated.ts` സൃഷ്ടിക്കുന്നു)                                |
 | `i18n/run-translation.mjs`                                          | `npm run i18n:run` (ഡോക്സ് മിററുകൾ)                                                                           |
 | `i18n/generate-route-namespaces.mjs`                                | `npm run gen:i18n-routes`                                                                                     |
 | `release/aggregate-changelog.mjs`                                   | `changelog.d/` ശകലങ്ങൾ `CHANGELOG.md` ലേക്ക് മടക്കുന്നു                                                       |

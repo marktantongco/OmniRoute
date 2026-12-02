@@ -4,19 +4,21 @@
 
 ---
 
-OmniRoute මඟින් npm + Docker artifacts ප්රකාශයට පත් කරයි. මෙම ගේට්ටු මඟින් provenance, inventory (SBOM) සහ CVE ස්කෑන් කිරීම සපයයි, මේ සියල්ල OSS වන අතර, නිකුත් කිරීමේ වැඩ ප්රවාහයන්ට සම්බන්ධ කර ඇත. **උපදේශාත්මක-ප්රථම** ස්ථාවරය — ඒවා දැන් වාර්තා කරන අතර, පළමු සාර්ථක නිකුතුවෙන් පසු අවහිර කිරීමේ තත්ත්වයට උසස් කරයි.
+OmniRoute npm + Docker පුරාවස්තු ප්‍රකාශයට පත් කරයි. මෙම ද්වාර මගින් ප්‍රභව, ඉන්වෙන්ටරි (SBOM) සහ CVE ස්කෑනිං, සියලුම OSS, මුදා හැරීමේ කාර්ය ප්‍රවාහයට සම්බන්ධ කර ඇත.** උපදේශනය-පළමු** ඉරියව් — ඔවුන් දැන් වාර්තා කරයි, 1 වන හරිත නිකුතුවෙන් පසු අවහිර කිරීම ප්‍රවර්ධනය කරයි.
 
-| ගේට්ටුව               | මෙවලම                                          | කොහේද                         | අවහිර කරයිද?                  | ප්රතිදානය                                       |
-| :-------------------- | :--------------------------------------------- | :---------------------------- | :---------------------------- | :---------------------------------------------- |
-| SLSA provenance (npm) | `npm --provenance` (OIDC)                      | `npm-publish.yml`             | ප්රකාශනය අසාර්ථක වුවහොත් පමණි | badge npmjs / `npm audit signatures`            |
-| SBOM npm              | `@cyclonedx/cyclonedx-npm`                     | `npm-publish.yml`             | ජනනය අසාර්ථක වුවහොත් පමණි     | Release asset + artifact                        |
-| SBOM image            | `anchore/sbom-action` (syft)                   | `docker-publish.yml` (merge)  | උපදේශාත්මක                    | CycloneDX artifact                              |
-| Trivy CVE (SARIF)     | `aquasecurity/trivy-action`                    | `docker-publish.yml` (merge)  | උපදේශාත්මක                    | SARIF (HIGH+CRITICAL) → Security tab            |
-| Trivy CRITICAL gate   | `aquasecurity/trivy-action`                    | `docker-publish.yml` (merge)  | **අවහිර කරයි**                | නිවැරදි කළ හැකි CRITICAL එකකදී `exit-code: '1'` |
-| osv vulnCount         | `osv-scanner` (`check:vuln-ratchet --ratchet`) | `ci.yml` (`quality-extended`) | **අවහිර කරයි**                | `metrics.vulnCount` (direction:down) තද කරයි    |
-| OpenSSF Scorecard     | `ossf/scorecard-action`                        | `scorecard.yml` (cron)        | උපදේශාත්මක                    | SARIF → Security + badge                        |
+| ගේට්ටුව                | මෙවලම                                          | කොහෙද                          | කුට්ටි?                        | ප්රතිදානය                                |
+| ---------------------- | ---------------------------------------------- | ------------------------------ | ------------------------------ | ---------------------------------------- |
+| SLSA මූලාරම්භය (npm)   | `npm --provenance` (OIDC)                      | `npm-publish.yml`              | ප්‍රකාශනය අසාර්ථක වුවහොත් පමණි | ලාංඡනය npmjs / `npm audit signatures`    |
+| SBOM npm               | `@cyclonedx/cyclonedx-npm`                     | `npm-publish.yml`              | පරම්පරාව අසාර්ථක වුවහොත් පමණි  | වත්කම් + කෞතුක වස්තුව මුදා හරින්න        |
+| SBOM රූපය              | `anchore/sbom-action` (syft)                   | `docker-publish.yml` (ඒකාබද්ධ) | උපදේශන                         | CycloneDX කෞතුක වස්තුව                   |
+| Trivy CVE (SARIF)      | `aquasecurity/trivy-action`                    | `docker-publish.yml` (ඒකාබද්ධ) | උපදේශන                         | SARIF (HIGH+CRITICAL) → ආරක්ෂක පටිත්ත    |
+| Trivy CRITICAL ගේට්ටුව | `aquasecurity/trivy-action`                    | `docker-publish.yml` (ඒකාබද්ධ) | **අවහිර කිරීම**                | සවි කළ හැකි CRITICAL මත `exit-code: '1'` |
+| osv vulnCount          | `osv-scanner` (`check:vuln-ratchet --ratchet`) | `ci.yml` (`quality-extended`)  | **අවහිර කිරීම**                | ratchets `metrics.vulnCount` (දිශාව:පහළ) |
+| OpenSSF ලකුණු කාඩ්පත   | `ossf/scorecard-action`                        | `scorecard.yml` (cron)         | උපදේශන                         | SARIF → ආරක්ෂක + ලාංඡනය                  |
 
-image CVE ratchet එක `docker-publish.yml` හි **පියවර දෙකක්** භාවිතා කරයි: SARIF පියවර (`HIGH,CRITICAL`, `exit-code: 0`) මඟින් HIGH+CRITICAL Security tab එකේ අවහිර කිරීමකින් තොරව දෘශ්යමාන කරයි; _CRITICAL gate_ පියවර (`severity: CRITICAL`, `ignore-unfixed: true`, `exit-code: 1`) මඟින් **නිවැරදි කිරීමක් සහිත** CRITICAL CVE එකකදී නිකුතුව අසාර්ථක කරයි. `ignore-unfixed` මඟින් upstream patch එකක් නොමැති base-image CVE එකක් සඳහා නිකුතුව අවහිර කිරීම වළක්වයි.
+`audit:deps` සහ `check:vuln-ratchet` යන දෙකම `config/quality/dependency-audit-exceptions.json` හි සමාලෝචනය කරන ලද, කල් ඉකුත්වන ප්‍රවේශයකින් ආවරණය වන උපදේශන මග හරියි (dev-only paths, ලැයිස්තුගත සහ විවේචනාත්මක නොවන උපදේශන පමණි). `docs/architecture/QUALITY_GATES.md` → "යැපුම් උපදේශන ව්‍යතිරේක" බලන්න.
+
+රූපය CVE ratchet භාවිතා කරයි** පියවර දෙකක්** `docker-publish.yml` හි: SARIF පියවර (`HIGH,CRITICAL`, `exit-code: 0`) අවහිර කිරීමකින් තොරව ආරක්ෂක පටිත්තෙහි HIGH+CRITICAL දෘශ්‍යමාන කරයි; _CRITICAL gate_ පියවර (`severity: CRITICAL`, `ignore-unfixed: true`, `exit-code: 1`) CRITICAL CVE මත මුදා හැරීම අසාර්ථක වේ** ලබා ගත හැකි නිවැරදි කිරීමක් සමඟ** . `ignore-unfixed` upstream patch එකකින් තොරව base-image CVE සඳහා නිකුතුව අවහිර කිරීම වළක්වයි.
 
 ## ⚠️ CVE විචලනය (osv/Trivy ගේට්ටු අවහිර කිරීම)
 

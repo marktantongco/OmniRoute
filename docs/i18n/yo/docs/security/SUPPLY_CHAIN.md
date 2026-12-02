@@ -4,20 +4,21 @@
 
 ---
 
-OmniRoute n tẹjade àwọn ohun èlò npm + Docker. Àwọn ẹnu-ọ̀nà wọ̀nyí n pèsè ìtọ́kasí ìpilẹ̀ṣẹ̀ (provenance), àkójọ (inventory) (SBOM) àti ìṣàyẹ̀wò CVE, gbogbo rẹ̀ jẹ́ OSS, tí a so mọ́ àwọn ìlànà ìtúsílẹ̀.
-**Ìwà-ìfọ̀rọ̀wérọ̀-ní-ìṣáájú** — wọ́n n ròyìn nísinsìnyí, wọ́n sì n gbé e sí ìdènà lẹ́hìn ìtúsílẹ̀ àkọ́kọ́ tí ó kọjá.
+OmniRoute ṣe atẹjade npm + Docker artifacts. Awọn ẹnu-bode wọnyi n pese iṣafihan, akojo oja (SBOM) ati ọlọjẹ CVE, gbogbo OSS, ṣafọ sinu awọn ṣiṣan iṣẹ itusilẹ.** Advisory-akọkọ** ipo — wọn ṣe ijabọ ni bayi, ṣe igbega si idinamọ lẹhin itusilẹ alawọ ewe 1st.
 
-| Ẹnu-ọ̀nà               | Ohun èlò                                       | Níbo                          | N dènà?                 | Àbájáde                                              |
-| --------------------- | ---------------------------------------------- | ----------------------------- | ----------------------- | ---------------------------------------------------- |
-| SLSA provenance (npm) | `npm --provenance` (OIDC)                      | `npm-publish.yml`             | kìkì bí ìtẹ̀jáde bá kùnà | badge npmjs / `npm audit signatures`                 |
-| SBOM npm              | `@cyclonedx/cyclonedx-npm`                     | `npm-publish.yml`             | kìkì bí ìṣẹ̀dá bá kùnà   | Release asset + artifact                             |
-| SBOM image            | `anchore/sbom-action` (syft)                   | `docker-publish.yml` (merge)  | ìfọ̀rọ̀wérọ̀               | CycloneDX artifact                                   |
-| Trivy CVE (SARIF)     | `aquasecurity/trivy-action`                    | `docker-publish.yml` (merge)  | ìfọ̀rọ̀wérọ̀               | SARIF (HIGH+CRITICAL) → Security tab                 |
-| Trivy CRITICAL gate   | `aquasecurity/trivy-action`                    | `docker-publish.yml` (merge)  | **n dènà**              | `exit-code: '1'` on fixable CRITICAL                 |
-| osv vulnCount         | `osv-scanner` (`check:vuln-ratchet --ratchet`) | `ci.yml` (`quality-extended`) | **n dènà**              | n mú `metrics.vulnCount` lọ sí ìsàlẹ̀ (ìtọ́sọ́nà:ìsàlẹ̀) |
-| OpenSSF Scorecard     | `ossf/scorecard-action`                        | `scorecard.yml` (cron)        | ìfọ̀rọ̀wérọ̀               | SARIF → Security + badge                             |
+| Ilekun nla              | Irinṣẹ                                         | Nibo                          | Awọn bulọọki?              | Abajade                                       |
+| ----------------------- | ---------------------------------------------- | ----------------------------- | -------------------------- | --------------------------------------------- |
+| SLSA provenance (npm)   | `npm --provenance` (OIDC)                      | `npm-publish.yml`             | nikan ti o ba ti jade kuna | baaji npmjs / `npm audit signatures`          |
+| SBOM npm                | `@cyclonedx/cyclonedx-npm`                     | `npm-publish.yml`             | nikan ti iran ba kuna      | Tu dukia + artifact silẹ                      |
+| aworan SBOM             | `anchore/sbom-action` (syft)                   | `docker-publish.yml` (dapọ)   | imọran                     | CycloneDX artifact                            |
+| Trivy CVE (SARIF)       | `aquasecurity/trivy-action`                    | `docker-publish.yml` (dapọ)   | imọran                     | SARIF (HIGH+CRITICAL) →                       |
+| Trivy CRITICAL ẹnu-bode | `aquasecurity/trivy-action`                    | `docker-publish.yml` (dapọ)   | **ìdènà**                  | `exit-code: '1'` lori CRITICAL fixable        |
+| osv vulnCount           | `osv-scanner` (`check:vuln-ratchet --ratchet`) | `ci.yml` (`quality-extended`) | **ìdènà**                  | rattches `metrics.vulnCount` (itọsọna: isalẹ) |
+| OpenSSF Scorecard       | `ossf/scorecard-action`                        | `scorecard.yml` (cron)        | imọran                     | SARIF → + baaji                               |
 
-Ìmú-lọ-sí-ìsàlẹ̀ CVE àwòrán n lo **ìgbésẹ̀ méjì** nínú `docker-publish.yml`: ìgbésẹ̀ SARIF (`HIGH,CRITICAL`, `exit-code: 0`) n jẹ́ kí HIGH+CRITICAL hàn kedere nínú abala Aabo láìsí ìdènà; ìgbésẹ̀ _ẹnu-ọ̀nà CRITICAL_ (`severity: CRITICAL`, `ignore-unfixed: true`, `exit-code: 1`) n mú ìtúsílẹ̀ kùnà lórí CRITICAL CVE **pẹ̀lú àtúnṣe tí ó wà**. `ignore-unfixed` n dènà ìdènà ìtúsílẹ̀ fún CVE àwòrán ìpilẹ̀ṣẹ̀ láìsí àtúnṣe láti orísun.
+Mejeeji `audit:deps` ati `check:vuln-ratchet` fo awọn imọran ti o bo nipasẹ atunyẹwo, titẹsi ipari ni `config/quality/dependency-audit-exceptions.json` (awọn ọna dev-nikan, atokọ ati awọn imọran ti kii ṣe pataki nikan). Wo `docs/architecture/QUALITY_GATES.md` → "awọn imukuro imọran igbẹkẹle".
+
+Aworan CVE ratchet nlo** meji igbesẹ** ni `docker-publish.yml`: igbesẹ SARIF (`HIGH,CRITICAL`, `exit-code: 0`) ntọju HIGH+CRITICAL ti o han ni taabu Aabo laisi idilọwọ; igbesẹ _CRITICAL gate_ (`severity: CRITICAL`, `ignore-unfixed: true`, `exit-code: 1`) kuna itusilẹ lori CRITICAL CVE** pẹlu a fix wa** . `ignore-unfixed` ṣe idilọwọ ìdènà itusilẹ fun CVE aworan ipilẹ laisi alemo oke.
 
 ## ⚠️ Ìyàtọ̀ CVE (n dènà àwọn ẹnu-ọ̀nà osv/Trivy)
 

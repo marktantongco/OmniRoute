@@ -4,9 +4,9 @@
 
 ---
 
-> **Ano ang naninirahan kung saan: bawat sinusubaybayang nangungunang antas na direktoryo at root file, na may layuning isang linya.** Huling na-update: 2026-11-13 (OmniRoute v3.8.54)
+> **Ano ang naninirahan kung saan: bawat sinusubaybayang nangungunang antas na direktoryo at root file, na may layuning isang linya.**
 >
-> Gamitin ang mapang ito upang mahanap ang iyong paraan sa paligid ng codebase, pagkatapos ay sundin ang mga link sa mga nakalaang doc. Sinukat ang mga bilang ng file gamit ang `git ls-files` sa petsa sa itaas. Nagbabago sila sa halos bawat paglabas, kaya ituring sila bilang mga order ng magnitude.
+> Gamitin ang mapang ito upang mahanap ang iyong paraan sa paligid ng codebase, pagkatapos ay sundin ang mga link sa mga nakalaang doc. Ang mga bilang ng file ay nagmumula sa `git ls-files` at nagbabago sa halos bawat paglabas. Tratuhin ang mga ito bilang mga order ng magnitude.
 
 ## Puno ng pinakamataas na antas
 
@@ -454,12 +454,13 @@ Madalas na ginagamit na mga entry point:
 | Script                                                              | Layunin                                                                                                                 |
 | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | `dev/run-next.mjs`                                                  | `npm run dev` / `npm start` runner                                                                                      |
-| `build/build-next-isolated.mjs`                                     | `npm run build` (Next.js standalone na build)                                                                           |
+| `build/build-next-isolated.mjs`                                     | Bumubuo ng Next.js pagkatapos ng native dependency check sa `npm run build` at `npm run build:fast`                     |
+| `build/colocate-standalone.mjs`                                     | Bini-bundle ang mga standalone na manggagawa pagkatapos magtagumpay ang Next.js sa `npm run build`                      |
 | `build/prepublish.ts`                                               | `npm run build:cli`: tinitipon ang npm `dist/`                                                                          |
 | `build/postinstall.mjs`                                             | npm `postinstall` hook                                                                                                  |
 | `build/publicOpenApi.mjs`                                           | `npm run gen:public-openapi`                                                                                            |
 | `docs/gen-provider-reference.ts`                                    | `npm run gen:provider-reference` (muling bumubuo PROVIDER_REFERENCE.md)                                                 |
-| `docs/gen-openapi-module.mjs`                                       | `prebuild:docs` (bumubuo ng `src/app/docs/lib/openapi.generated.ts`)                                                    |
+| `docs/gen-openapi-module.mjs`                                       | `npm run build:docs` (bumubuo ng `src/app/docs/lib/openapi.generated.ts`)                                               |
 | `i18n/run-translation.mjs`                                          | `npm run i18n:run` (mga salamin ng doc)                                                                                 |
 | `i18n/generate-route-namespaces.mjs`                                | `npm run gen:i18n-routes`                                                                                               |
 | `release/aggregate-changelog.mjs`                                   | Tinupi ang mga `changelog.d/` fragment sa `CHANGELOG.md`                                                                |

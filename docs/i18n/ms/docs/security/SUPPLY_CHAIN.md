@@ -4,26 +4,21 @@
 
 ---
 
-OmniRoute menerbitkan artifak npm + Docker. Gerbang ini menyediakan provenans,
-inventori (SBOM) dan pengimbasan CVE, semuanya OSS, yang disepadukan ke dalam aliran kerja keluaran.
-Pendirian **utamakan nasihat** — gerbang ini membuat laporan buat masa ini dan akan dijadikan
-penghalang selepas keluaran hijau pertama.
+OmniRoute menerbitkan artifak npm + Docker. Gerbang ini menyediakan pengimbasan asal, inventori (SBOM) dan CVE, semua OSS, dipalamkan ke dalam aliran kerja keluaran.** Nasihat-dahulukan** postur — mereka laporkan sekarang, promosikan kepada penyekatan selepas keluaran hijau pertama.
 
-| Gerbang                | Alat                                           | Lokasi                        | Menghalang?                 | Output                                             |
-| ---------------------- | ---------------------------------------------- | ----------------------------- | --------------------------- | -------------------------------------------------- |
-| Provenans SLSA (npm)   | `npm --provenance` (OIDC)                      | `npm-publish.yml`             | hanya jika penerbitan gagal | lencana npmjs / `npm audit signatures`             |
-| SBOM npm               | `@cyclonedx/cyclonedx-npm`                     | `npm-publish.yml`             | hanya jika penjanaan gagal  | Aset keluaran + artifak                            |
-| SBOM imej              | `anchore/sbom-action` (syft)                   | `docker-publish.yml` (gabung) | nasihat                     | Artifak CycloneDX                                  |
-| CVE Trivy (SARIF)      | `aquasecurity/trivy-action`                    | `docker-publish.yml` (gabung) | nasihat                     | SARIF (HIGH+CRITICAL) → tab Keselamatan            |
-| Gerbang CRITICAL Trivy | `aquasecurity/trivy-action`                    | `docker-publish.yml` (gabung) | **menghalang**              | `exit-code: '1'` bagi CRITICAL yang boleh dibaiki  |
-| vulnCount osv          | `osv-scanner` (`check:vuln-ratchet --ratchet`) | `ci.yml` (`quality-extended`) | **menghalang**              | mengetatkan `metrics.vulnCount` (`direction:down`) |
-| Kad Skor OpenSSF       | `ossf/scorecard-action`                        | `scorecard.yml` (cron)        | nasihat                     | SARIF → Keselamatan + lencana                      |
+| Gerbang             | alat                                           | di mana                          | Sekat?                      | Keluaran                                        |
+| ------------------- | ---------------------------------------------- | -------------------------------- | --------------------------- | ----------------------------------------------- |
+| asal SLSA (npm)     | `npm --provenance` (OIDC)                      | `npm-publish.yml`                | hanya jika penerbitan gagal | lencana npmjs / `npm audit signatures`          |
+| SBOM npm            | `@cyclonedx/cyclonedx-npm`                     | `npm-publish.yml`                | hanya jika generasi gagal   | Keluarkan artifak + aset                        |
+| gambar SBOM         | `anchore/sbom-action` (syft)                   | `docker-publish.yml` (bercantum) | nasihat                     | artifak CycloneDX                               |
+| Trivy CVE (SARIF)   | `aquasecurity/trivy-action`                    | `docker-publish.yml` (bercantum) | nasihat                     | SARIF (HIGH+CRITICAL) → Tab Keselamatan         |
+| Trivy CRITICAL gate | `aquasecurity/trivy-action`                    | `docker-publish.yml` (bercantum) | **menyekat**                | `exit-code: '1'` pada CRITICAL boleh diperbaiki |
+| osv vulnCount       | `osv-scanner` (`check:vuln-ratchet --ratchet`) | `ci.yml` (`quality-extended`)    | **menyekat**                | ratchet `metrics.vulnCount` (arah:bawah)        |
+| OpenSSF Scorecard   | `ossf/scorecard-action`                        | `scorecard.yml` (cron)           | nasihat                     | SARIF → + keselamatan                           |
 
-Pengetat CVE imej menggunakan **dua langkah** dalam `docker-publish.yml`: langkah SARIF
-(`HIGH,CRITICAL`, `exit-code: 0`) memastikan HIGH+CRITICAL kelihatan dalam tab Keselamatan
-tanpa menghalang; langkah _gerbang CRITICAL_ (`severity: CRITICAL`, `ignore-unfixed: true`,
-`exit-code: 1`) menggagalkan keluaran apabila terdapat CVE CRITICAL **dengan pembaikan yang tersedia**. `ignore-unfixed`
-mengelakkan keluaran daripada dihalang kerana CVE imej asas yang tiada tampalan huluan.
+Kedua-dua `audit:deps` dan `check:vuln-ratchet` melangkau nasihat yang diliputi oleh entri yang disemak dan tamat tempoh dalam `config/quality/dependency-audit-exceptions.json` (laluan dev sahaja, nasihat tersenarai dan tidak kritikal sahaja). Lihat `docs/architecture/QUALITY_GATES.md` → "Pengecualian nasihat pergantungan".
+
+Imej CVE ratchet menggunakan** dua langkah** dalam `docker-publish.yml`: langkah SARIF (`HIGH,CRITICAL`, `exit-code: 0`) memastikan HIGH+CRITICAL kelihatan dalam tab Keselamatan tanpa menyekat; langkah _gerbang KRITIKAL_ (`severity: CRITICAL`, `ignore-unfixed: true`, `exit-code: 1`) gagal dikeluarkan pada CRITICAL CVE** dengan pembaikan tersedia** . `ignore-unfixed` menghalang pembebasan untuk CVE imej asas tanpa tampung hulu.
 
 ## ⚠️ Varians CVE (gerbang osv/Trivy yang menghalang)
 

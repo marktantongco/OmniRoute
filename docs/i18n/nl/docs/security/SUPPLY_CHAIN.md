@@ -4,19 +4,21 @@
 
 ---
 
-OmniRoute publiceert npm + Docker-artefacten. Deze poorten bieden herkomst, inventaris (SBOM) en CVE-scanning, allemaal OSS, geïntegreerd in release-workflows. **Advies-eerst** houding — ze rapporteren nu, en promoveren naar blokkerend na de 1e groene release.
+OmniRoute publiceert npm + Docker -artefacten. Deze poorten bieden herkomst-, inventaris- (SBOM) en CVE -scanning, allemaal OSS, aangesloten op release-workflows.** Advies-eerst** houding — die ze nu rapporteren, bevorderen tot blokkeren na de eerste groene release.
 
-| Poort                 | Tool                                           | Waar                          | Blokkeert?                    | Uitvoer                                       |
-| :-------------------- | :--------------------------------------------- | :---------------------------- | :---------------------------- | :-------------------------------------------- |
-| SLSA provenance (npm) | `npm --provenance` (OIDC)                      | `npm-publish.yml`             | alleen als publiceren mislukt | badge npmjs / `npm audit signatures`          |
-| SBOM npm              | `@cyclonedx/cyclonedx-npm`                     | `npm-publish.yml`             | alleen als genereren mislukt  | Release-asset + artefact                      |
-| SBOM image            | `anchore/sbom-action` (syft)                   | `docker-publish.yml` (merge)  | adviserend                    | CycloneDX-artefact                            |
-| Trivy CVE (SARIF)     | `aquasecurity/trivy-action`                    | `docker-publish.yml` (merge)  | adviserend                    | SARIF (HIGH+CRITICAL) → Beveiligingstabblad   |
-| Trivy CRITICAL gate   | `aquasecurity/trivy-action`                    | `docker-publish.yml` (merge)  | **blokkerend**                | `exit-code: '1'` bij oplosbare CRITICAL       |
-| osv vulnCount         | `osv-scanner` (`check:vuln-ratchet --ratchet`) | `ci.yml` (`quality-extended`) | **blokkerend**                | ratchets `metrics.vulnCount` (direction:down) |
-| OpenSSF Scorecard     | `ossf/scorecard-action`                        | `scorecard.yml` (cron)        | adviserend                    | SARIF → Beveiliging + badge                   |
+| Hek                  | Hulpmiddel                                     | Waar                               | Blokken?                        | Uitvoer                                            |
+| -------------------- | ---------------------------------------------- | ---------------------------------- | ------------------------------- | -------------------------------------------------- |
+| SLSA herkomst (npm)  | `npm --provenance` (OIDC)                      | `npm-publish.yml`                  | alleen als publiceren mislukt   | badge npmjs / `npm audit signatures`               |
+| SBOM npm             | `@cyclonedx/cyclonedx-npm`                     | `npm-publish.yml`                  | alleen als de generatie mislukt | Laat asset + artefact vrij                         |
+| SBOM afbeelding      | `anchore/sbom-action` (syft)                   | `docker-publish.yml` (samenvoegen) | adviserend                      | CycloneDX -artefact                                |
+| Trivy CVE (SARIF)    | `aquasecurity/trivy-action`                    | `docker-publish.yml` (samenvoegen) | adviserend                      | SARIF (HIGH+CRITICAL) → tabblad Beveiliging        |
+| Trivy CRITICAL poort | `aquasecurity/trivy-action`                    | `docker-publish.yml` (samenvoegen) | **blokkeren**                   | `exit-code: '1'` op fixeerbare CRITICAL            |
+| osv vulnCount        | `osv-scanner` (`check:vuln-ratchet --ratchet`) | `ci.yml` (`quality-extended`)      | **blokkeren**                   | ratels `metrics.vulnCount` (richting:naar beneden) |
+| OpenSSF -scorekaart  | `ossf/scorecard-action`                        | `scorecard.yml` (cron)             | adviserend                      | SARIF → Beveiliging + badge                        |
 
-De CVE-ratchet voor afbeeldingen gebruikt **twee stappen** in `docker-publish.yml`: de SARIF-stap (`HIGH,CRITICAL`, `exit-code: 0`) houdt HIGH+CRITICAL zichtbaar in het Beveiligingstabblad zonder te blokkeren; de _CRITICAL-poort_ stap (`severity: CRITICAL`, `ignore-unfixed: true`, `exit-code: 1`) laat de release mislukken bij een CRITICAL CVE **met een beschikbare oplossing**. `ignore-unfixed` voorkomt het blokkeren van de release voor een basis-image CVE zonder een upstream-patch.
+Zowel `audit:deps` als `check:vuln-ratchet` slaan de adviezen over die vallen onder een beoordeelde, verlopende vermelding in `config/quality/dependency-audit-exceptions.json` (alleen voor ontwikkelaars, alleen vermelde en niet-kritieke adviezen). Zie `docs/architecture/QUALITY_GATES.md` → "Afhankelijkheidsadviesuitzonderingen".
+
+De afbeelding die CVE ratchet gebruikt** twee stappen** in `docker-publish.yml`: de SARIF stap (`HIGH,CRITICAL`, `exit-code: 0`) houdt HIGH+CRITICAL zichtbaar op het tabblad Beveiliging zonder te blokkeren; de _CRITICAL gate_ step (`severity: CRITICAL`, `ignore-unfixed: true`, `exit-code: 1`) mislukt de release op een CRITICAL CVE** met een oplossing beschikbaar** . `ignore-unfixed` voorkomt het blokkeren van de release voor een basisimage CVE zonder een upstream-patch.
 
 ## ⚠️ CVE-variantie (blokkerende osv/Trivy-poorten)
 

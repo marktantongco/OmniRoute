@@ -21,3 +21,5 @@ Defolt provayderlər arası siyasət üçə qədər provayder cəhdinə icazə v
   - Prefiksli id (`provider/model`) heç vaxt başqa provayderə yönləndirilmir.
 
 Dövrə vəziyyətləri `closed`, `open` və `half_open` dir. Sərinləmə müddəti məhdud zondu planlaşdırır; uğurlu zond dövrəni bağlayır və uğursuz bir zond onu yenidən açır.
+
+Provayderin əvəzlənməsi şlüz daxilində işləyir. Şlüz kəsilməsi zamanı müştəri davranışı üçün [OmniRoute özü əlçatmaz olduqda](architecture/RESILIENCE_GUIDE.md#when-omniroute-itself-is-unreachable) baxın.

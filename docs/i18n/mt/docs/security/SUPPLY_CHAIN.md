@@ -4,19 +4,21 @@
 
 ---
 
-OmniRoute tippubblika artifacts npm + Docker. Dawn il-gates jipprovdu provenjenza, inventarju (SBOM) u skannjar tal-CVE, kollha OSS, integrati fil-workflows tar-rilaxx. Pożizzjoni **Advisory-first** — jirrappurtaw issa, jippromwovu għal imblukkar wara l-ewwel rilaxx aħdar.
+OmniRoute tippubblika npm + Docker artifacts. Dawn il-gradi jipprovdu provenjenza, inventarju (SBOM) u skanjar CVE, kollha OSS, imdaħħla fil-flussi tax-xogħol tar-rilaxx.** Konsultattiv-ewwel** qagħda — huma jirrappurtaw issa, jippromwovu għall-imblukkar wara l-1 rilaxx aħdar.
 
-| Gate                  | Għodda                                         | Fejn                          | Jimblokka?                         | Output                                               |
-| :-------------------- | :--------------------------------------------- | :---------------------------- | :--------------------------------- | :--------------------------------------------------- |
-| SLSA provenance (npm) | `npm --provenance` (OIDC)                      | `npm-publish.yml`             | biss jekk il-pubblikazzjoni tfalli | badge npmjs / `npm audit signatures`                 |
-| SBOM npm              | `@cyclonedx/cyclonedx-npm`                     | `npm-publish.yml`             | biss jekk il-ġenerazzjoni tfalli   | Asset tar-Rilaxx + artifact                          |
-| SBOM image            | `anchore/sbom-action` (syft)                   | `docker-publish.yml` (merge)  | konsultattiv                       | CycloneDX artifact                                   |
-| Trivy CVE (SARIF)     | `aquasecurity/trivy-action`                    | `docker-publish.yml` (merge)  | konsultattiv                       | SARIF (HIGH+CRITICAL) → tab tas-Sigurtà              |
-| Trivy CRITICAL gate   | `aquasecurity/trivy-action`                    | `docker-publish.yml` (merge)  | **jimblokka**                      | `exit-code: '1'` fuq CRITICAL li jista' jiġi rranġat |
-| osv vulnCount         | `osv-scanner` (`check:vuln-ratchet --ratchet`) | `ci.yml` (`quality-extended`) | **jimblokka**                      | ratchets `metrics.vulnCount` (direzzjoni:isfel)      |
-| OpenSSF Scorecard     | `ossf/scorecard-action`                        | `scorecard.yml` (cron)        | konsultattiv                       | SARIF → Sigurtà + badge                              |
+| Bieb                   | Għodda                                         | Fejn                          | Blokki?                            | Output                                        |
+| ---------------------- | ---------------------------------------------- | ----------------------------- | ---------------------------------- | --------------------------------------------- |
+| provenjenza SLSA (npm) | `npm --provenance` (OIDC)                      | `npm-publish.yml`             | biss jekk il-pubblikazzjoni tfalli | badge npmjs / `npm audit signatures`          |
+| SBOM npm               | `@cyclonedx/cyclonedx-npm`                     | `npm-publish.yml`             | biss jekk tonqos il-ġenerazzjoni   | Rilaxx assi + artifact                        |
+| SBOM image             | `anchore/sbom-action` (syft)                   | `docker-publish.yml` (merge)  | konsultattiv                       | CycloneDX artifact                            |
+| Trivy CVE (SARIF)      | `aquasecurity/trivy-action`                    | `docker-publish.yml` (merge)  | konsultattiv                       | SARIF (HIGH+CRITICAL) → Security tab          |
+| Trivy CRITICAL gate    | `aquasecurity/trivy-action`                    | `docker-publish.yml` (merge)  | **imblukkar**                      | `exit-code: '1'` fuq fixable CRITICAL         |
+| osv vulnCount          | `osv-scanner` (`check:vuln-ratchet --ratchet`) | `ci.yml` (`quality-extended`) | **imblukkar**                      | ratchets `metrics.vulnCount` (direction:down) |
+| OpenSSF Scorecard      | `ossf/scorecard-action`                        | `scorecard.yml` (cron)        | konsultattiv                       | SARIF → Sigurtà + badge                       |
 
-Ir-ratchet tal-CVE tal-immaġni juża **żewġ passi** f'`docker-publish.yml`: il-pass SARIF (`HIGH,CRITICAL`, `exit-code: 0`) iżomm HIGH+CRITICAL viżibbli fit-tab tas-Sigurtà mingħajr ma jimblokka; il-pass _CRITICAL gate_ (`severity: CRITICAL`, `ignore-unfixed: true`, `exit-code: 1`) ifalli r-rilaxx fuq CVE KRITIKU **b'soluzzjoni disponibbli**. `ignore-unfixed` jipprevjeni l-imblukkar tar-rilaxx għal CVE ta' immaġni bażi mingħajr patch upstream.
+Kemm `audit:deps` kif ukoll `check:vuln-ratchet` jaqbżu l-avviżi koperti minn entrata riveduta u li tiskadi `config/quality/dependency-audit-exceptions.json` (mogħdijiet ta' dev biss, pariri elenkati u mhux kritiċi biss). Ara `docs/architecture/QUALITY_GATES.md` → "Eċċezzjonijiet konsultattivi dwar id-dipendenza".
+
+L-immaġni CVE ratchet juża** żewġ passi** `docker-publish.yml`: il-pass SARIF (`HIGH,CRITICAL`, `exit-code: 0`) iżomm HIGH+CRITICAL viżibbli fit-tab tas-Sigurtà mingħajr ma jimblokka; il-pass _KRITIKU gate_ (`severity: CRITICAL`, `ignore-unfixed: true`, `exit-code: 1`) ifalli r-rilaxx fuq CRITICAL CVE** b'soluzzjoni disponibbli** . `ignore-unfixed` jipprevjeni l-imblukkar tar-rilaxx għal CVE ta 'immaġni bażi mingħajr garża upstream.
 
 ## ⚠️ Varjanza tal-CVE (gates ta' imblukkar osv/Trivy)
 

@@ -217,7 +217,7 @@ Miqrasiya faylı buraxılış filialında və ya `main` da olduqdan sonra o, art
 - **Heç vaxt adını dəyişməyin.** `_omniroute_migrations` -dakı versiya artıq fayla uyğun gəlməyəcək, ona görə də onu tətbiq etmiş hər bir verilənlər bazası onu yenidən işə salacaq. Qeyri-idempotent SQL sonra məlumatları təkrarlayır və ya yükləməni dayandırır.
 - **Fərqli bir sxemə ehtiyacınız varmı?** `npm run db:new-migration` ilə yeni miqrasiya yaradın.
 
-Adının dəyişdirilməsi yalnız hələ birləşdirilməmiş fayl üçün təhlükəsizdir, bu da qapının göstərişlərinə istinad edir. Buraxılış teqi burada heç nəyi dəyişmir: `release/v*` filialına edilən hər təkan Docker `:next` şəklini dərc edir və homolog, VPS quraşdırmaları və Enterprise sinxronizasiyası üzərində işləyir, beləliklə, hər hansı `vX.Y.Z` teqi mövcud olmamışdan əvvəl birləşdirilmiş miqrasiya real verilənlər bazalarında həyata keçirilir. Qapı, işarələnmiş və ya olmayan əsas faylın hər silinməsində uğursuz olur.
+Adının dəyişdirilməsi yalnız hələ birləşdirilməmiş fayl üçün təhlükəsizdir, bu da qapının göstərişlərinə istinad edir. Buraxılış teqi burada heç nəyi dəyişmir: `release/v*` filialına hər təkan Docker `:next` şəklini dərc edir və homolog, VPS quraşdırmaları və Enterprise sinxronizasiyası üzərində işləyir, beləliklə, birləşdirilmiş miqrasiya hər hansı `vX.Y.Z` teqi mövcud olmamışdan əvvəl real verilənlər bazalarında həyata keçirilir. Qapı, işarələnmiş və ya olmayan əsas faylın hər silinməsində uğursuz olur.
 
 - **Birləşdirilmiş miqrasiyanın geri qaytarılması.** Faylı silən `git revert` qapını uğursuz edir. Faylı saxlayın və onun sxemini yeni köçürmədə geri alın: `npm run db:new-migration -- <description>`, `DROP TABLE IF EXISTS`, `DROP INDEX IF EXISTS` və s. ilə. Təkmilləşdirilmiş və təzə verilənlər bazaları daha sonra eyni sxemlə bitir.
 - **Qəbul edilən bir ad dəyişdirmə: uyğunluq girişi və eyni məzmun.** Birləşdirilmiş fayl hərəkət etməlidirsə (məsələn, iki birləşdirilmiş fayl vaxt damğasını paylaşır və qaçışçı versiyanın toqquşması ilə dayanırsa), SQL toxunmadan sonrakının adını dəyişdirin və `src/lib/db/migrationRunner/constants.ts`-də `RENAMED_MIGRATION_COMPATIBILITY` -ə `{ fromVersion, fromName, toVersion, toName }` əlavə edin. Köhnə versiyanı tətbiq edən verilənlər bazası faylı yenidən işə salmaq əvəzinə öz `_omniroute_migrations` sırasını köçürür. Qapı belə bir ad dəyişdirmə barədə xəbərdarlıq edir və yeni vaxt damğası nə olursa olsun, həmişə onun üzərində kommutasiya yoxlamasını həyata keçirir: təzə quraşdırmalar faylı yeni mövqeyində tətbiq edir, təkmilləşdirilmiş verilənlər bazası tətbiq etmir, ona görə də köhnənin yanında yeni vaxt damğası seçin. Məzmun dəyişdirildikdə (sxem dəyişikliyi hələ də yeni miqrasiyada gedir) və ya girişin hədəf faylı diskdə deyilsə, qapı adını dəyişdirə bilmir.
@@ -267,7 +267,7 @@ Başlanğıcda, `migrationRunner.ts`:
 
 1. Əgər mövcud deyilsə, `_omniroute_migrations` cədvəli yaradır
 2. Artıq tətbiq edilmiş köçürmələr üçün sorğular
-3. Hər bir tranzaksiyada hər hansı yeni miqrasiyanı ardıcıllıqla tətbiq edir
+3. Hər bir əməliyyatda hər hansı yeni miqrasiyanı ardıcıllıqla tətbiq edir
 4. Tətbiq olunan hər bir köçü vaxt damğası ilə qeyd edir
 
 ```ts
@@ -307,7 +307,7 @@ CREATE TABLE IF NOT EXISTS proxy_registry (
 1. **Generator ilə fayl yaradın** : `npm run db:new-migration -- <description>` (məsələn, `npm run db:new-migration -- add combo priority`). O, cari UTC vaxtı və şərh başlığı ilə `src/lib/db/migrations/<YYYYMMDDHHMMSS>_<description>.sql` yazır, həmin vaxt damğası götürülərsə, bir saniyə irəliləyir və heç vaxt faylın üzərinə yazmır. Nömrəni əl ilə seçməyin.
 2. **Təhlükəsiz DDL istifadə edin** : `CREATE TABLE IF NOT EXISTS`, `CREATE INDEX IF NOT EXISTS`, `ALTER TABLE ... ADD COLUMN`
 3. **Məlumatları diqqətlə doldurun** : mövcud sətirləri idarə etmək üçün `UPDATE ... WHERE ...` istifadə edin
-4. **Sifarişi və adını yoxlayın** : `npm run test:migrations:fresh` (boş verilənlər bazasında bütün köçürmələr) və `npm run check:migration-numbering`
+4. **Sifarişi və adını yoxlayın** : `npm run test:migrations:fresh` (boş verilənlər bazasında bütün köçürmələr) və `npm run check:migration-numbering`. `src/lib/db/migrations/` altında faylı səhnələşdirəndə husky pre-commit çəngəl öz-özünə `check:migration-numbering` işləyir, beləliklə, əl ilə seçilmiş və ya pis formalaşmış ad (məsələn `242_x.sql`) eyni CI çap mesajı ilə yerli icrada uğursuz olur. Qarmaq adları, dublikatları və yalnız dondurulmuş `001`–`241` seriyasını yoxlayır; PR bazası ilə müqayisə (silinmiş, adı dəyişdirilmiş və ya sıradan çıxmış köçlər) hələ də CI-də işləyir
 5. **Bir nüsxədə sınaq** : istehsalda heç vaxt sınaqdan keçirilməmiş miqrasiyaları həyata keçirməyin
 6. **Koddan yaradılmış cədvəlin də miqrasiyaya ehtiyacı var** : modul da cədvəli tənbəl şəkildə yaradırsa (`CREATE TABLE IF NOT EXISTS`, özünü sağaltma yolu kimi saxlanılır), köçürmə onu eyni DDL ilə yaratmalıdır. Əks halda, təmiz quraşdırma və təkmilləşdirilmiş quraşdırma, həmin kod yolunun keçib-keçməməsindən asılı olaraq müxtəlif sxemlərlə başa çatır. `tests/unit/db/lazy-table-migration-guard.test.ts` `src/` və `open-sse/` skan edir və köçürmə olmadan tənbəl `CREATE` də uğursuz olur (#20557). Misal: `src/lib/db/migrations/20261118120853_compression_run_telemetry.sql`.
 
@@ -320,7 +320,7 @@ UPDATE combos SET priority = 100 WHERE priority IS NULL;
 CREATE INDEX IF NOT EXISTS idx_combos_priority ON combos(priority);
 ```
 
-> **Geriyə uyğun olmayan dəyişikliklər** (məsələn, sütunları atmaq) çətin olur. OmniRoute miqrasiya tətbiq edildikdən sonra NOT — endirilməsini dəstəkləyir, sxem dəyişikliyi daimidir. Buna uyğun olaraq planlaşdırın.
+> **Geriyə uyğun olmayan dəyişikliklər** (məsələn, sütunları atmaq) çətin olur. OmniRoute NOT miqrasiya tətbiq edildikdən sonra — endirməyi dəstəkləyir, sxem dəyişikliyi qalıcıdır. Buna uyğun olaraq planlaşdırın.
 
 ---
 
